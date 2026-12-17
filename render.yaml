@@ -1,0 +1,32 @@
+# Blueprint cho Render: có thể dùng "New > Blueprint" trỏ vào repo này,
+# hoặc tạo Web Service thủ công rồi khai các biến môi trường giống dưới đây.
+services:
+  - type: web
+    name: watchshop
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: APP_NAME
+        value: WatchShop
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      # Hai biến dưới đây phải tự điền trong Dashboard của Render:
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      # Tài khoản admin đầu tiên (script khởi động tự tạo nếu chưa có):
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

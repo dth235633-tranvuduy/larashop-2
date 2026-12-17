@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BaiViet;
+use App\Models\BinhLuanBaiViet;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class BinhLuanBaiVietController extends Controller
+{
+    public function getDanhSach()
+    {
+        $binhluanbaiviet = BinhLuanBaiViet::orderBy('created_at', 'desc')->get();
+        return view('admin.binhluanbaiviet.danhsach', compact('binhluanbaiviet'));
+    }
+
+    public function getThem()
+    {
+        $baiviet = BaiViet::orderBy('created_at', 'desc')->get();
+        return view('admin.binhluanbaiviet.them', compact('baiviet'));
+    }
+
+    public function postThem(Request $request)
+    {
+        $request->validate([
+            'baiviet_id' => ['required', 'integer', 'exists:baiviet,id'],
+            'noidungbinhluan' => ['required', 'string', 'min:20'],
+        ]);
+
+        $orm = new BinhLuanBaiViet();
+        $orm->baiviet_id = $request->baiviet_id;
+        $orm->user_id = Auth::user()->id;
+        $orm->noidungbinhluan = $request->noidungbinhluan;
+        $orm->save();
+
+        return redirect()->route('admin.binhluanbaiviet');
+    }
+
+    public function getSua($id)
+    {
+        $baiviet = BaiViet::orderBy('created_at', 'desc')->get();
+        $binhluanbaiviet = BinhLuanBaiViet::findOrFail($id);
+        return view('admin.binhluanbaiviet.sua', compact('baiviet', 'binhluanbaiviet'));
+    }
+
+    public function postSua(Request $request, $id)
+    {
+        $request->validate([
+            'baiviet_id' => ['required', 'integer', 'exists:baiviet,id'],
+            'noidungbinhluan' => ['required', 'string', 'min:20'],
+        ]);
+
+        $orm = BinhLuanBaiViet::findOrFail($id);
+        $orm->baiviet_id = $request->baiviet_id;
+        $orm->noidungbinhluan = $request->noidungbinhluan;
+        $orm->save();
+
+        return redirect()->route('admin.binhluanbaiviet');
+    }
+
+    public function getXoa($id)
+    {
+        $orm = BinhLuanBaiViet::findOrFail($id);
+        $orm->delete();
+
+        return redirect()->route('admin.binhluanbaiviet');
+    }
+
+    public function getKiemDuyet($id)
+    {
+        $orm = BinhLuanBaiViet::findOrFail($id);
+        $orm->kiemduyet = 1 - $orm->kiemduyet;
+        $orm->save();
+
+        return redirect()->route('admin.binhluanbaiviet');
+    }
+
+    public function getKichHoat($id)
+    {
+        $orm = BinhLuanBaiViet::findOrFail($id);
+        $orm->kichhoat = 1 - $orm->kichhoat;
+        $orm->save();
+
+        return redirect()->route('admin.binhluanbaiviet');
+    }
+}
